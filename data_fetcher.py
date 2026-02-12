@@ -62,6 +62,22 @@ class DataFetcher:
             # 保存前清理数据
             # 确保列名是小写的
             df.columns = df.columns.str.lower()
+
+            # 统一日期索引
+            if 'date' in df.columns:
+                df['date'] = pd.to_datetime(df['date'])
+                df.set_index('date', inplace=True)
+            elif 'index' in df.columns:
+                df['index'] = pd.to_datetime(df['index'])
+                df.set_index('index', inplace=True)
+            elif not isinstance(df.index, pd.DatetimeIndex):
+                # 某些provider直接把日期放在索引里
+                if df.index.name in ('date', 'index'):
+                    df.index = pd.to_datetime(df.index)
+                else:
+                    inferred = pd.api.types.infer_dtype(df.index, skipna=True)
+                    if inferred in ('datetime', 'date'):
+                        df.index = pd.to_datetime(df.index)
             
             # 保存缓存
             save_json(df, cache_file)

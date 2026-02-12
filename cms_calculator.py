@@ -1,7 +1,6 @@
 """
 CMS评分计算模块
 """
-import pandas_ta as ta
 from data_fetcher import DataFetcher
 from utils.logger import setup_logger
 from config import CMS_WEIGHTS
@@ -30,11 +29,24 @@ class CMSCalculator:
         # 计算技术指标
         if self.data['price_df'] is not None:
             df = self.data['price_df']
-            self.data['rsi'] = ta.rsi(df['close'], length=14).iloc[-1]
+            self.data['rsi'] = self._compute_rsi(df['close'], period=14).iloc[-1]
             self.data['volatility'] = df['close'].pct_change().std() * (252**0.5) * 100
         
         logger.info(f"✅ 数据获取完成: {self.ticker}")
         return self.data
+
+    def _compute_rsi(self, close, period=14):
+        """简单RSI计算，避免外部依赖"""
+        delta = close.diff()
+        gain = delta.clip(lower=0)
+        loss = -delta.clip(upper=0)
+
+        avg_gain = gain.rolling(window=period, min_periods=period).mean()
+        avg_loss = loss.rolling(window=period, min_periods=period).mean()
+
+        rs = avg_gain / avg_loss
+        rsi = 100 - (100 / (1 + rs))
+        return rsi
     
     def calculate_momentum_score(self):
         """计算动量得分"""

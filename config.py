@@ -5,7 +5,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # API配置
-DEEPSEEK_API_KEY = os.getenv('DEEPSEEK_API_KEY')
+OPENROUTER_API_KEY = os.getenv('OPENROUTER_API_KEY')
+OPENROUTER_MODEL = os.getenv('OPENROUTER_MODEL', 'deepseek/deepseek-chat')
 
 # 投资组合配置
 PORTFOLIO_CONFIG = {
